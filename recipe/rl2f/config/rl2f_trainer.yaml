@@ -1,0 +1,36 @@
+# RL²F: Reinforcement Learning with Language Feedback
+# Based on "Improving Interactive In-Context Learning from Natural Language Feedback"
+# https://arxiv.org/abs/2602.16066
+
+hydra:
+  searchpath:
+    - file://verl/trainer/config
+
+defaults:
+  - ppo_trainer
+  - _self_
+
+# RL²F-specific: max_turns=1 uses single-turn (SPIN); max_turns>1 enables multi-turn didactic loop
+rl2f:
+  max_turns: 1
+  teacher_temperature: 0.7
+  student_temperature: 0.7
+
+actor_rollout_ref:
+  actor:
+    dpo_beta: 0.1
+    optim:
+      lr_warmup_steps: 15
+  rollout:
+    name: sglang
+    tensor_model_parallel_size: 2
+    gpu_memory_utilization: 0.5
+    val_kwargs:
+      n: 2
+
+algorithm:
+  adv_estimator: null
+
+trainer:
+  log_val_generations: 0
+  ref_update_freq: 1
